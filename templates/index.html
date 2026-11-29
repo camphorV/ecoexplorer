@@ -1,465 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eco-Explorer</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-			background: url("{{ url_for('static', filename='images/green.jpg') }}") no-repeat center center fixed;
-            background-color: #5c5c5c;
-            position: relative;
-        }
-        #map {
-            height: 500px;
-            width: 100%;
-            max-width: 1200px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 20px auto;
-            padding: 20px;
-            background-color: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            position: relative;
-        }
-        .header h1 {
-            font-family: 'Roboto', sans-serif;
-            font-size: 36px;
-            color: #0f4d19;
-            margin: 0;
-        }
-        .user-info {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background-color: #f1f1f1;
-            padding: 10px 15px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-            font-size: 16px;
-            color: #333;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .user-info .label {
-            font-weight: bold;
-        }
-        .form-container {
-            width: 100%;
-            max-width: 800px;
-            margin-bottom: 20px;
-        }
-        .form-container form {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-        }
-        .form-container label {
-            font-size: 18px;
-            margin-bottom: 5px;
-            color: #34495e;
-        }
-        .form-container input,
-        .form-container select,
-        .form-container button {
-            margin-bottom: 15px;
-            width: 100%;
-            padding: 10px;
-            border-radius: 5px;
-            border: 1px solid #bdc3c7;
-        }
-        .form-container input[type="file"] {
-            margin-bottom: 20px;
-        }
-        .form-container button {
-            background-color: #c9c9c9;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 18px;
-            transition: background-color 0.3s;
-        }
-        .form-container button:hover {
-            background-color: #e0dede;
-        }
-        .route-info {
-            text-align: center;
-            margin: 20px 0;
-        }
-        .route-info div {
-            margin: 5px 0;
-            font-size: 18px;
-            color: #34495e;
-        }
-        .directions {
-            margin-top: 20px;
-            padding: 15px;
-            max-height: 300px;
-            overflow-y: auto;
-            background-color: #ffffff;
-            border: 1px solid #bdc3c7;
-            border-radius: 5px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            font-size: 16px;
-            color: #2c3e50;
-        }
-        .selfie-marker {
-            background-color: red;
-            border-radius: 50%;
-            width: 12px;
-            height: 12px;
-            border: 2px solid red;
-        }
-        .timer {
-            position: fixed;
-            top: 10px;
-            left: 10px;
-            background-color: #f1f1f1;
-            padding: 10px 15px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-            font-size: 16px;
-            color: #333;
-            display: none; /* Hidden by default */
-        }
-        #finishBtn {
-            display: none; /* Hidden by default */
-            margin: 20px;
-            padding: 10px 20px;
-            border-radius: 5px;
-            border: none;
-            background-color: #28a745;
-            color: white;
-            font-size: 18px;
-            cursor: pointer;
-        }
-        #finishBtn:hover {
-            background-color: #218838;
-        }
-        .popup {
-            display: none; /* Hidden by default */
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: #fff;
-            border: 1px solid #ccc;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            z-index: 1000;
-        }
-        .popup.show {
-            display: block;
-        }
-        .popup button {
-            display: block;
-            margin-top: 10px;
-            padding: 10px;
-            border: none;
-            background-color: #dc3545;
-            color: white;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .popup button:hover {
-            background-color: #c82333;
-        }
-		.logo {
-            max-width: 150px;
-        }
-        .banner {
-            width: 100%;
-            max-height: 300px;
-            object-fit: cover;
-        }
-		.navbar {
-            position: fixed;
-            top: 10px;
-            left: 10px;
-            background-color: #5c5c5c;
-            padding: 10px;
-            border-radius: 5px;
-            z-index: 1000; /* Ensure the navbar is above other content */
-        }
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        .navbar a:hover {
-            text-decoration: underline;
-        }
-        .content {
-            padding: 60px 20px 20px; /* Adjust padding-top to avoid overlap */
-            margin-left: 50px; /* Adjust margin-left to ensure content doesn't collide with navbar */
-        }
-        @media (max-width: 768px) {
-            .form-container {
-                width: 90%;
-            }
-            .header h1 {
-                font-size: 28px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="user-info">
-        <div class="label">Username:</div>
-        <div id="username">{{ username }}</div>
-        <div class="label">Coins:</div>
-        <div id="coins">{{ coins }}</div>
+{% extends 'base.html' %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='planner.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <picture class="hero-photo">
+      <source media="(max-width: 600px)" srcset="{{ url_for('static', filename='images/forest-mobile.webp') }}">
+      <img src="{{ url_for('static', filename='images/forest-ride.webp') }}" alt="" fetchpriority="high" width="1600" height="900">
+    </picture>
+    <div class="hero-copy">
+      <p class="eyebrow hero-kicker"><svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg> Walking &amp; cycling route planner</p>
+      <h1 id="hero-title">Take the<br><em>greener way.</em></h1>
+      <p>Plan your next walk or ride, capture a moment, and earn EcoCoins along the way.</p>
+      <a class="button button-lime" href="#planner">
+        <svg class="icon" aria-hidden="true"><use href="#icon-route"></use></svg> Plan a route
+      </a>
     </div>
+    <div class="hero-caption"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Inspired by the Western Ghats, India</div>
+  </section>
 
-    <div class="timer" id="timer">00:00:00</div>
-    <button id="finishBtn">Finish</button>
-	<div class="navbar">
-		<a href="{{ url_for('leaderboard') }}" class="btn btn-primary">View Leaderboard</a>
+  <section class="planner section-space" id="planner" aria-labelledby="planner-title"
+    data-trip='{{ trip|tojson }}' data-example='{{ example|tojson }}' data-route="{{ url_for('get_route') }}"
+    data-start="{{ url_for('start_trip') }}" data-finish="{{ url_for('finish_trip') }}"
+    data-photo="{{ url_for('upload_selfie') }}" data-view-photo="{{ url_for('trip_photo', trip_id=0) }}">
+    <div class="section-heading">
+      <div>
+        <h2 id="planner-title">Plan your route</h2>
+        <p>Try the Manipal example or pick two points on the map.</p>
+      </div>
+      {% if username %}
+      <span class="coin-balance" title="EcoCoins balance"><svg class="icon" aria-hidden="true"><use href="#icon-coin"></use></svg><strong id="coin-count">{{ coins }}</strong> EcoCoins</span>
+      {% endif %}
     </div>
-    <div id="popup" class="popup">
-        <div id="popupContent">
-            <p>Congratulations!</p>
-            <p id="popupTime">Time Taken: 00:00:00</p>
-            <p id="popupCoins">Coins Gained: 5</p>
+    <div class="planner-layout">
+      <div class="route-panel">
+        <form id="route-form">
+          <fieldset>
+            <legend>Travel mode</legend>
+            <div class="mode-options">
+              <label><input class="sr-only" type="radio" name="mode" value="foot-walking" checked><span><svg class="icon" aria-hidden="true"><use href="#icon-walk"></use></svg> Walk</span></label>
+              <label><input class="sr-only" type="radio" name="mode" value="cycling-regular"><span><svg class="icon" aria-hidden="true"><use href="#icon-bike"></use></svg> Cycle</span></label>
+            </div>
+          </fieldset>
+          <div class="point-field">
+            <label for="start-point"><span class="point-dot point-start"></span> Starting point</label>
+            <input id="start-point" name="start" value="Manipal Lake" required autocomplete="off" aria-describedby="point-help">
+          </div>
+          <div class="point-field">
+            <label for="end-point"><span class="point-dot point-end"></span> Destination</label>
+            <input id="end-point" name="end" value="End Point Park" required autocomplete="off" aria-describedby="point-help">
+          </div>
+          <p id="point-help" class="field-hint">Select a field and click the map, or enter latitude, longitude.</p>
+          <div class="route-actions">
+            <button type="button" class="text-button" id="locate"><svg class="icon" aria-hidden="true"><use href="#icon-locate"></use></svg> Use my location</button>
+            <button type="button" class="text-button" id="reset">Reset example</button>
+          </div>
+          <button type="submit" class="button button-green full-width"><svg class="icon" aria-hidden="true"><use href="#icon-route"></use></svg> Find my route</button>
+          <p id="route-status" class="status" role="status" hidden></p>
+        </form>
+      </div>
+
+      <div class="map-panel">
+        <div id="map" aria-label="Interactive route map"><div class="map-placeholder"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg> Loading the map</div></div>
+        <p class="map-label" id="map-label"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg><span>Manipal, Karnataka</span></p>
+        <p class="map-notice" id="map-notice" hidden>Map tiles are temporarily unavailable.</p>
+        <div class="route-result" id="route-result" hidden>
+          <div class="route-metrics">
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-route"></use></svg><strong id="route-distance"></strong></span>
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg><strong id="route-time"></strong></span>
+            <span id="route-kind"></span>
+          </div>
+          <details id="directions" hidden><summary>Turn-by-turn directions</summary><ol id="route-steps"></ol></details>
         </div>
-        <button onclick="closePopup()">Close</button>
+      </div>
     </div>
+    <noscript><p class="status is-error">Enable JavaScript to use the interactive route planner.</p></noscript>
+  </section>
 
-    <div class="container">
-        <div class="header">
-			<img src="{{ url_for('static', filename='images/logo.png') }}" alt="Eco-Explorer Logo" class="logo">
-            <h1>Eco-Explorer</h1><br><br>
-        </div>
-		
-        <div class="form-container">
-            <!-- Form for Selecting Transport Mode and Getting Route -->
-            <form id="routeForm">
-                <label for="mode">Mode of Transport:</label>
-                <select id="mode" name="mode">
-                    <option value="cycling-regular">Bicycle</option>
-                    <option value="foot-walking">Walking</option>
-                    <option value="driving-car">Public Transport</option>
-                </select>
-                <button type="submit">Get Route</button>
-            </form>
-
-            <!-- Form for Uploading Selfies -->
-            <form id="selfieForm" enctype="multipart/form-data">
-                <label for="selfie">Upload Selfie:</label>
-                <input type="file" id="selfie" name="selfie" accept="image/*" />
-                <button type="submit">Upload Selfie</button>
-            </form>
-        </div>
-
-        <div class="route-info">
-            <div id="eta">ETA: </div>
-            <div id="distance">Distance: </div>
-        </div>
-
-        <div id="map"></div>
+  <section class="journal section-space" id="journal" aria-labelledby="journal-title">
+    <div class="journal-feature">
+      <img src="{{ url_for('static', filename='images/trip-overlook.webp') }}" width="1000" height="620" alt="" loading="lazy">
+      <div class="journal-feature-copy">
+        <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg></span>
+        <h2 id="journal-title">The trip is the reward.</h2>
+        <p>Earn 5 EcoCoins for finishing a trip and 5 more for adding a photo.</p>
+      </div>
     </div>
-
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        var map = L.map('map').setView([51.505, -0.09], 13);
-        var startCoords;
-        var endCoords;
-        var selfieCoords;
-        var routingControl;
-        var startMarker;
-        var endMarker;
-        var selfieMarker;
-        var timerInterval;
-		var currentLocation = {};
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19
-        }).addTo(map);
-
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function(position) {
-                startCoords = [position.coords.latitude, position.coords.longitude];
-                map.setView(startCoords, 13);
-                if (startMarker) {
-                    map.removeLayer(startMarker);
-                }
-                startMarker = L.marker(startCoords).addTo(map).bindPopup("Your Location").openPopup();
-            }, function() {
-                alert('Geolocation failed');
-            });
-        } else {
-            alert('Geolocation is not supported by this browser');
-        }
-
-        map.on('click', function(e) {
-            if (endMarker) {
-                map.removeLayer(endMarker);
-            }
-            endCoords = [e.latlng.lat, e.latlng.lng];
-            endMarker = L.marker(endCoords).addTo(map).bindPopup("Destination").openPopup();
-        });
-
-        function startTimer() {
-            var startTime = Date.now();
-            timerInterval = setInterval(function() {
-                var elapsedTime = Date.now() - startTime;
-                var hours = Math.floor(elapsedTime / 3600000);
-                var minutes = Math.floor((elapsedTime % 3600000) / 60000);
-                var seconds = Math.floor((elapsedTime % 60000) / 1000);
-                document.getElementById('timer').textContent =
-                    (hours < 10 ? '0' : '') + hours + ':' +
-                    (minutes < 10 ? '0' : '') + minutes + ':' +
-                    (seconds < 10 ? '0' : '') + seconds;
-            }, 1000);
-        }
-		
-		function getCurrentLocation(callback) {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(function(position) {
-                    currentLocation.latitude = position.coords.latitude;
-                    currentLocation.longitude = position.coords.longitude;
-                    callback();
-                }, function() {
-                    alert('Geolocation failed');
-                });
-            } else {
-                alert('Geolocation is not supported by this browser');
-            }
-        }
-
-        function stopTimer() {
-            clearInterval(timerInterval);
-        }
-
-        $('#routeForm').submit(function(e) {
-            e.preventDefault();
-            var mode = $('#mode').val();
-            if (startCoords && endCoords) {
-                startTimer();
-                document.getElementById("timer").style.display = "block";
-                document.getElementById("finishBtn").style.display = "block";
-                $.ajax({
-                    url: '/api/route',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify({
-                        start: startCoords,
-                        end: endCoords,
-                        mode: mode
-                    }),
-                    success: function(data) {
-                        if (routingControl) {
-                            map.removeControl(routingControl);
-                        }
-                        routingControl = L.Routing.control({
-                            waypoints: [
-                                L.latLng(startCoords[0], startCoords[1]),
-                                L.latLng(endCoords[0], endCoords[1])
-                            ],
-                            routeWhileDragging: true
-                        }).addTo(map);
-
-                        $('#eta').text('ETA: ' + Math.round(data.routes[0].duration / 60) + ' minutes');
-                        $('#distance').text('Distance: ' + Math.round(data.routes[0].distance / 1000) + ' km');
-                    },
-                    error: function() {
-                        alert('Failed to get route');
-                    }
-                });
-            }
-        });
-		
-		$(document).ready(function() {
-            $('#selfieForm').submit(function(e) {
-                e.preventDefault();
-                if (startCoords) {  // Ensure we have the current location
-                    var formData = new FormData(this);
-                    formData.append('latitude', startCoords[0]);
-                    formData.append('longitude', startCoords[1]);
-                    $.ajax({
-                        url: '/upload_selfie',
-                        type: 'POST',
-                        data: formData,
-                        contentType: false,
-                        processData: false,
-                        success: function(data) {
-                            if (data.success) {
-                                var selfieLocation = data.location;
-                                if (selfieMarker) {
-                                    map.removeLayer(selfieMarker);
-                                }
-                                selfieMarker = L.marker([selfieLocation.latitude, selfieLocation.longitude], {
-                                    icon: L.divIcon({ className: 'selfie-marker' })
-                                }).addTo(map);
-                                $('#coins').text(data.coins);
-
-                                // Display browser alert with message
-                                alert(`Selfie uploaded successfully! You have ${data.coins} coins.`);
-                            } else {
-                                alert('Failed to upload selfie');
-                            }
-                        },
-                        error: function() {
-                            alert('Failed to upload selfie');
-                        }
-                    });
-                } else {
-                    alert('Current location not available');
-                }
-            });
-        });
-
-        $('#finishBtn').click(function() {
-            $.ajax({
-                url: '/finish',
-                type: 'POST',
-                success: function(data) {
-                    if (data.success) {
-                        stopTimer();
-                        var totalTime = document.getElementById('timer').textContent;
-                        document.getElementById('popupTime').textContent = 'Time Taken: ' + totalTime;
-                        document.getElementById('popupCoins').textContent = 'Coins Gained: 5';
-                        document.getElementById('popup').classList.add('show');
-                        $('#coins').text(data.coins);
-                    } else {
-                        alert('Failed to finish trip');
-                    }
-                },
-                error: function() {
-                    alert('Failed to finish trip');
-                }
-            });
-        });
-
-        function closePopup() {
-            document.getElementById('popup').classList.remove('show');
-        }
-    </script>
-</body>
-</html>
+    <div class="journal-panel">
+      {% if username %}
+        <h3>Your trip journal</h3>
+        <p class="muted">Signed in as <strong>{{ username }}</strong>. Trip photos are private.</p>
+        <p class="status" id="trip-status" role="status" hidden></p>
+        <div class="trip-actions">
+          <button type="button" class="button button-green" id="start-trip" disabled>Start trip</button>
+          <button type="button" class="button button-green" id="finish-trip" hidden>Finish trip</button>
+          <output id="trip-timer" aria-label="Elapsed trip time" hidden>00:00:00</output>
+        </div>
+        <form id="photo-form" enctype="multipart/form-data" hidden>
+          <label for="selfie">Trip photo</label>
+          <input id="selfie" name="selfie" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <button type="submit" class="button button-outline button-small"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg> Add photo</button>
+        </form>
+        <a id="photo-saved" class="button button-outline button-small" href="#" hidden>View trip photo</a>
+      {% else %}
+        <span class="journal-icon"><svg class="icon" aria-hidden="true"><use href="#icon-award"></use></svg></span>
+        <h3>Start your trip journal</h3>
+        <p class="muted">Create an account to record trips and join the leaderboard.</p>
+        <a class="button button-green" href="{{ url_for('signup') }}">Create account</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

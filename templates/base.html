@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EcoExplorer | Walking &amp; Cycling Route Planner{% endblock %}</title>
+  <meta name="description" content="{% block description %}Plan a walking or cycling trip, save a photo from the journey, and collect EcoCoins along the way.{% endblock %}">
+  <meta name="theme-color" content="#f7f8f1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EcoExplorer">
+  <meta property="og:title" content="EcoExplorer | Take the greener way">
+  <meta property="og:description" content="Plan a walking or cycling trip, keep a photo, and earn EcoCoins along the way.">
+  <meta property="og:image" content="{{ site_origin or request.url_root.rstrip('/') }}{{ url_for('static', filename='images/social.jpg') }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A cyclist riding along a trail through a green forest">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if site_origin %}
+    <link rel="canonical" href="{{ site_origin }}{{ request.path }}">
+    <meta property="og:url" content="{{ site_origin }}{{ request.path }}">
+  {% endif %}
+  {% if request.endpoint in ('login', 'signup') %}<meta name="robots" content="noindex,follow">{% endif %}
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  {% include 'icons.html' %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="{{ url_for('index') }}" aria-label="EcoExplorer home">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
+        Eco<span>Explorer</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Explore</a>
+        <a href="{{ url_for('leaderboard') }}"{% if request.endpoint == 'leaderboard' %} aria-current="page"{% endif %}>Leaderboard</a>
+      </nav>
+      {% if username %}
+        <form method="post" action="{{ url_for('logout') }}" class="header-account">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button button-outline button-small" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a class="button button-outline button-small header-account" href="{{ url_for('login') }}">
+          <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Sign in
+        </a>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <a class="wordmark" href="{{ url_for('index') }}" aria-label="EcoExplorer home">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
+        Eco<span>Explorer</span>
+      </a>
+      <p>A route planner for walking and cycling.</p>
+      <a class="footer-source" href="https://github.com/Apoorv-Bhardwaj/ecoexplorer">
+        <svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg> Source on GitHub
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

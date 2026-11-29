@@ -1,72 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Eco-Explorer</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            margin: 0;
-            padding: 0;
-            background: url("{{ url_for('static', filename='images/background.jpg') }}") no-repeat center center fixed;
-            background-size: cover;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .login-container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
-        }
-        .login-container h1 {
-            margin-bottom: 20px;
-            font-size: 24px;
-            color: #333;
-        }
-        .login-container .logo {
-            width: 100px;
-            height: auto;
-            margin-bottom: 20px;
-        }
-        .login-container input {
-            width: 90%;
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-        .login-container button {
-            width: 100%;
-            padding: 10px;
-            border-radius: 5px;
-            border: none;
-            background-color: #5c5c5c;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        .login-container button:hover {
-            background-color: #333;
-        }
-    </style>
-</head>
-<body>
-    <div class="login-container">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Eco-Explorer Logo" class="logo">
-        <h1>Eco-Explorer</h1>
-        <form method="POST" action="/login">
-            <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <button type="submit">Login/Signup</button>
-        </form>
+{% extends 'base.html' %}
+{% block title %}{{ 'Create an account' if signup else 'Sign in' }} | EcoExplorer{% endblock %}
+{% block description %}Join EcoExplorer to record your trips, save photos, and collect EcoCoins.{% endblock %}
+{% block content %}
+<div class="wrap auth-layout">
+  <div class="auth-photo">
+    <img src="{{ url_for('static', filename='images/trip-overlook.webp') }}" alt="" width="1000" height="620">
+    <div>
+      <svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg>
+      <p>Make a record of the roads you take.</p>
     </div>
-</body>
-</html>
+  </div>
+  <section class="auth-card" aria-labelledby="auth-heading">
+    <h1 id="auth-heading">{{ 'Create an account' if signup else 'Welcome back' }}</h1>
+    <p class="muted">{{ 'Record your trips and start collecting EcoCoins.' if signup else 'Sign in to add to your trip journal.' }}</p>
+    {% if error %}<p class="status is-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('signup' if signup else 'login') }}">
+      <input name="csrf_token" value="{{ csrf_token }}" type="hidden">
+      <label for="username">Username</label>
+      <input id="username" type="text" name="username" value="{{ name }}" autocomplete="username" minlength="3" maxlength="24" required{% if signup %} aria-describedby="username-help"{% endif %}>
+      {% if signup %}<p class="field-hint" id="username-help">Use 3 to 24 letters, numbers, underscores or hyphens.</p>{% endif %}
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="{{ 'new-password' if signup else 'current-password' }}" minlength="8" maxlength="128" required{% if signup %} aria-describedby="password-help"{% endif %}>
+      {% if signup %}<p class="field-hint" id="password-help">Use at least 8 characters.</p>{% endif %}
+      <button type="submit" class="button button-green full-width">{{ 'Create account' if signup else 'Sign in' }}</button>
+    </form>
+    <p class="auth-switch">
+      {% if signup %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+      {% else %}First time here? <a href="{{ url_for('signup') }}">Create an account</a>{% endif %}
+    </p>
+  </section>
+</div>
+{% endblock %}
