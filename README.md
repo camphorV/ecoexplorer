@@ -19,7 +19,7 @@ The Manipal sample includes saved walking and cycling routes. For other points, 
 Requires Python 3.10 or later.
 
 ~~~bash
-git clone https://github.com/Apoorv-Bhardwaj/ecoexplorer.git
+git clone https://github.com/camphorV/ecoexplorer.git
 cd ecoexplorer
 python -m venv .venv
 ~~~
